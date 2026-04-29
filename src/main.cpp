@@ -154,6 +154,26 @@ public:
                     }
                 }
             }
+            if (iter == iterations / 2) {
+                for (auto nodes : responseNodes) {
+                    for (auto node : nodes) {
+                        if (node.has_value()) {
+                            for (int a = 0; a < node->strategySum.size(); a++) {
+                                node->strategySum[a] = 0;
+                            }
+                        }
+                    }
+                }
+                for (auto nodes : claimNodes) {
+                    for (auto node : nodes) {
+                        if (node.has_value()) {
+                            for (int a = 0;  a < node->strategySum.size(); a++) {
+                                node->strategySum[a] = 0;
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 };
