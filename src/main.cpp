@@ -2,12 +2,26 @@
 #include <vector>
 #include <optional>
 #include <random>
+#include <sstream>
+#include <string>
 
 enum {
     DOUBT = 0,
     ACCEPT = 1,
     NUM_ACTIONS
 };
+
+template<typename T>
+std::string toString(const std::vector<T>& v) {
+    std::ostringstream oss;
+    oss << "[";
+    for (size_t i = 0; i < v.size(); ++i) {
+        if (i > 0) oss << ", ";
+        oss << v[i];
+    }
+    oss << "]";
+    return oss.str();
+}
 
 class Node {
     std::vector<double> regretSum;
@@ -38,14 +52,14 @@ public:
 
     std::vector<double> getAverageStrategy() {
         double normalizingSum = 0.0;
-        for (int a = 0; a < strategy.size(); a++) {
+        for (int a = 0; a < strategySum.size(); a++) {
             normalizingSum += strategySum[a];
         }
-        for (int a = 0; a < strategy.size(); a++) {
+        for (int a = 0; a < strategySum.size(); a++) {
             if (normalizingSum > 0) {
                 strategySum[a] = strategySum[a] / normalizingSum;
             } else {
-                strategySum[a] = 1.0 / strategy.size();
+                strategySum[a] = 1.0 / strategySum.size();
             }
         }
         return strategySum;
@@ -121,8 +135,8 @@ public:
                     claimNode.u = 0.0;
                     for (int myClaim = oppClaim + 1; myClaim <= sides; myClaim++) {
                         Node &nextNode = responseNodes[oppClaim][myClaim].value();
-                        claimNode.u += actionProb[myClaim - oppClaim - 1] * nextNode.u;
-                        regret[myClaim - oppClaim - 1] = nextNode.u;
+                        claimNode.u += actionProb[myClaim - oppClaim - 1] * (-nextNode.u);
+                        regret[myClaim - oppClaim - 1] = -nextNode.u;
                     }
                     // Accumulate regrets
                     for (int a = 0; a < actionProb.size(); a++) {
@@ -175,10 +189,37 @@ public:
                 }
             }
         }
+        for (int initRoll = 1; initRoll <= sides; initRoll++) {
+            std::cout << "Initial claim policy with roll: " << initRoll << std::endl;
+            for (double prob : claimNodes[0][initRoll]->getAverageStrategy()) {
+                std::cout << prob << " ";
+            }
+            std::cout << std::endl;
+        }
+        std::cout << "\nOld Claim\tNew Claim\tDoubt/Accept Probabilities\n";
+        for (int myClaim = 0; myClaim <= sides; ++myClaim) {
+            for (int oppClaim = myClaim + 1; oppClaim <= sides; ++oppClaim) {
+                std::cout << myClaim
+                          << "\t\t" << oppClaim
+                          << "\t\t" << toString(responseNodes[myClaim][oppClaim]->getAverageStrategy())
+                          << "\n";
+            }
+        }
+
+        std::cout << "\nOld Claim\tRoll\t\tClaim Probabilities\n";
+        for (int oppClaim = 0; oppClaim < sides; ++oppClaim) {
+            for (int roll = 1; roll <= sides; ++roll) {
+                std::cout << oppClaim
+                          << "\t\t" << roll
+                          << "\t\t" << toString(claimNodes[oppClaim][roll]->getAverageStrategy())
+                          << "\n";
+            }
+        }
     }
 };
 
 int main() {
-    std::cout << "" << std::endl;
+    class LiarDieTrainer trainer(6);
+    trainer.train(1000000);
     return 0;
 }
