@@ -125,7 +125,6 @@ public:
                     }
                 }
             }
-            
             // Back propagate utilities, adjusting regrets and strategies
             for (int oppClaim = sides; oppClaim >= 0; oppClaim--) {
                 if (oppClaim < sides) {
