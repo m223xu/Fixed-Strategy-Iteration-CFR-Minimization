@@ -50,19 +50,24 @@ public:
         return strategy;
     }
 
+    const std::vector<double>& getCurrentStrategy() const {
+        return strategy;
+    }
+
     std::vector<double> getAverageStrategy() {
-        double normalizingSum = 0.0;
-        for (int a = 0; a < strategySum.size(); a++) {
-            normalizingSum += strategySum[a];
+        std::vector<double> average = strategySum;
+        double sum = 0.0;
+        for (double value : average)
+            sum += value;
+
+        if (sum > 0.0) {
+            for (double& value : average)
+                value /= sum;
+        } else {
+            for (double& value : average)
+                value = 1.0 / average.size();
         }
-        for (int a = 0; a < strategySum.size(); a++) {
-            if (normalizingSum > 0) {
-                strategySum[a] = strategySum[a] / normalizingSum;
-            } else {
-                strategySum[a] = 1.0 / strategySum.size();
-            }
-        }
-        return strategySum;
+        return average;
     }
 };
 
@@ -130,7 +135,7 @@ public:
                 if (oppClaim < sides) {
                     // claim nodes
                     Node &claimNode = claimNodes[oppClaim][rollAfterAcceptingClaim[oppClaim]].value();
-                    const std::vector<double> &actionProb = claimNode.getStrategy();
+                    const std::vector<double> &actionProb = claimNode.getCurrentStrategy();
                     claimNode.u = 0.0;
                     for (int myClaim = oppClaim + 1; myClaim <= sides; myClaim++) {
                         Node &nextNode = responseNodes[oppClaim][myClaim].value();
@@ -147,7 +152,7 @@ public:
                 if (oppClaim > 0) {
                     for (int myClaim = 0; myClaim < oppClaim; myClaim++) {
                         Node &responseNode = responseNodes[myClaim][oppClaim].value();
-                        const std::vector<double> &actionProb = responseNode.getStrategy();
+                        const std::vector<double> &actionProb = responseNode.getCurrentStrategy();
                         responseNode.u = 0.0;
                         double doubtUtil = rollAfterAcceptingClaim[myClaim] >= oppClaim ? -1.0 : 1.0;
                         responseNode.u += actionProb[DOUBT] * doubtUtil;
@@ -168,8 +173,8 @@ public:
                 }
             }
             if (iter == iterations / 2) {
-                for (auto nodes : responseNodes) {
-                    for (auto node : nodes) {
+                for (auto& nodes : responseNodes) {
+                    for (auto& node : nodes) {
                         if (node.has_value()) {
                             for (int a = 0; a < node->strategySum.size(); a++) {
                                 node->strategySum[a] = 0;
@@ -177,8 +182,8 @@ public:
                         }
                     }
                 }
-                for (auto nodes : claimNodes) {
-                    for (auto node : nodes) {
+                for (auto& nodes : claimNodes) {
+                    for (auto& node : nodes) {
                         if (node.has_value()) {
                             for (int a = 0;  a < node->strategySum.size(); a++) {
                                 node->strategySum[a] = 0;

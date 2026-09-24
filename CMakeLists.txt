@@ -11,3 +11,9 @@ add_executable(${PROJECT_NAME}
 )
 
 target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_17)
+
+add_executable(dudo3
+    src/dudo3.cpp
+)
+
+target_compile_features(dudo3 PRIVATE cxx_std_17)
